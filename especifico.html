@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temporadas y Capítulos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Poppins, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #FFFFEE;
+            color: #1e1e1e;
+        }
+
+        .panel-checks {
+            width: 70%;
+            padding: 30px;
+        }
+
+        .panel-checks h2 {
+            margin-top: 15px;
+            margin-bottom: 25px;
+            color: #1e1e1e;
+            border-bottom: 3px solid #D4AF37;
+            padding-bottom: 10px;
+            font-size: 26px;
+        }
+
+        .panel-checks a {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #1e1e1e;
+            color: #FFD700;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 2px solid #D4AF37;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .panel-checks a:hover {
+            background-color: #D4AF37;
+            color: #1e1e1e;
+        }
+
+        .fila-temporada {
+            background-color: #1e1e1e;
+            color: #f1f1f1;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid #D4AF37;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .fila-temporada strong {
+            color: #FFD700;
+            font-size: 16px;
+            min-width: 45px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #2c2c2c;
+            color: #f1f1f1;
+            border: 1px solid #996515;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .check-item:hover {
+            border-color: #FFD700;
+            background-color: #363018;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: #FFD700;
+            cursor: pointer;
+        }   
+
+        .check-item input:checked + span {
+            background-color: #2b2610;
+            border-color: #FFD700;
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .input-puntuacion {
+            width: 65px;
+            padding: 6px 8px;
+            margin-left: auto;
+            border-radius: 6px;
+            border: 2px solid #D4AF37;
+            background-color: #EEEEDD;
+            color: #1e1e1e;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .lateral {
+            width: 30%;
+            padding: 30px;
+            background-color: #1e1e1e;
+            border-left: 5px solid #E6C200;
+            color: #f1f1f1;
+        }
+
+        .lateral h2 {
+            margin-bottom: 20px;
+            color: #D4AF37;
+        }
+
+        .lateral input, .lateral button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: none;
+            font-size: 15px;
+        }
+
+        .lateral input {
+            background-color: #EEEEDD;
+            color: #1e1e1e;
+            font-weight: 500;
+        }
+
+        .lateral ::placeholder {
+            color: #8a7322;
+        }
+
+        .lateral button {
+            background-color: #FFD700;
+            color: #1e1e1e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .lateral button:hover {
+            background-color: #D4AF37;
+        }
+
+        .tem {
+            margin-bottom: 12px;
+        }
+
+        .tem label {
+            display: block;
+            color: #D4AF37;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .tem input {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel-checks">
+        <a href="index.html">Volver a la lista</a>
+        <h2 id="titulo-anime-detalle">Capítulos</h2>
+        <div id="matriz-checks"></div>
+    </div>
+
+    <div class="lateral">
+        <h2>¿Cuántas temporadas tiene?</h2>
+        <input type="number" id="temporadas" placeholder="Ej. 3" min="1">
+        <button onclick="agregarTemporada()">Crear campos</button>
+        
+        <div id="contenedor-temporadas"></div>
+        <button id="btn-generar" onclick="generarChecks()" style="display: none; margin-top: 15px;">
+            Generar Checks
+        </button>
+    </div>
+
+    <script>
+        let animes = JSON.parse(localStorage.getItem('misAnimes')) || [];
+        const index = localStorage.getItem('animeSeleccionado');
+        const animeActual = animes[index];
+
+        if (animeActual) {
+            document.getElementById('titulo-anime-detalle').textContent = animeActual.titulo;
+        }
+
+        if (animeActual && animeActual.detalleTemporadas) {
+            dibujarMatriz(animeActual.detalleTemporadas);
+        }
+
+        function agregarTemporada() {
+            const temporada = Number(document.getElementById('temporadas').value) || 1;
+            const contenedor = document.getElementById('contenedor-temporadas');
+            let html = '';
+
+            for (let i = 1; i <= temporada; i++) {
+                html += `
+                <div class="tem">
+                    <label for="caps-${i}">Temporada ${i}: </label>
+                    <input type="number" id="caps-${i}" class="caps" placeholder="¿Cuántos caps?" min="1">
+                </div>
+                `;
+            }
+
+            contenedor.innerHTML = html;
+            document.getElementById('btn-generar').style.display = 'inline-block';
+        }
+
+        function generarChecks() {
+            const inputsCaps = document.querySelectorAll('.caps');
+            const estructura = [];
+
+            for (let t = 0; t < inputsCaps.length; t++) {
+                const cantidadCaps = Number(inputsCaps[t].value) || 0;
+                if (cantidadCaps > 0) {
+                    let capsTemp = [];
+                    for (let c = 0; c < cantidadCaps; c++) {
+                        capsTemp.push(false);
+                    }
+                    estructura.push(capsTemp);
+                }
+            }
+
+            if (animeActual) {
+                animeActual.detalleTemporadas = estructura;
+                animeActual.puntuaciones = new Array(estructura.length).fill('');
+                localStorage.setItem('misAnimes', JSON.stringify(animes));
+            }
+
+            dibujarMatriz(estructura);
+        }
+
+        function dibujarMatriz(estructura) {
+            const matriz = document.getElementById('matriz-checks');
+            if (animeActual && !animeActual.puntuaciones) {
+                animeActual.puntuaciones = [];
+            }
+
+            let htmlMatriz = '';
+
+            for (let t = 0; t < estructura.length; t++) {
+                htmlMatriz += `<div class="fila-temporada"><strong>T${t + 1}:</strong>`;
+
+                for (let c = 0; c < estructura[t].length; c++) {
+                    const estaMarcado = estructura[t][c] ? 'checked' : '';
+                    htmlMatriz += `
+                    <label class="check-item">
+                        <input type="checkbox" ${estaMarcado} onchange="guardarCheck(${t}, ${c}, this.checked)">
+                        <span>Cap ${c + 1}</span>
+                    </label>
+                    `;
+                }
+
+                const notaGuardada = (animeActual && animeActual.puntuaciones) ? (animeActual.puntuaciones[t] || '') : '';
+                htmlMatriz += `
+                    <input type="number" class="input-puntuacion" id="tpuntuacion-${t}" 
+                           min="1" max="5" step="0.1" value="${notaGuardada}" placeholder="1-5"
+                           oninput="if(this.value > 5) this.value = 5; if(this.value < 1 && this.value !== '') this.value = 1; guardarPuntuacion(${t}, this.value);">
+                `;
+
+                htmlMatriz += `</div>`;
+            }
+
+            matriz.innerHTML = htmlMatriz;
+            actualizarPromedio();
+        }
+
+        function guardarCheck(tempIndex, capIndex, estado) {
+            if (animeActual && animeActual.detalleTemporadas) {
+                animeActual.detalleTemporadas[tempIndex][capIndex] = estado;
+                localStorage.setItem('misAnimes', JSON.stringify(animes));
+            }
+        }
+
+        function guardarPuntuacion(tempIndex, valor) {
+            if (!animeActual) return;
+            if (!animeActual.puntuaciones) animeActual.puntuaciones = [];
+            
+            animeActual.puntuaciones[tempIndex] = valor;
+            actualizarPromedio();
+        }
+
+        function actualizarPromedio() {
+            if (!animeActual) return;
+            const tituloEl = document.getElementById('titulo-anime-detalle');
+            const notas = animeActual.puntuaciones || [];
+            let suma = 0;
+            let cantidad = 0;
+
+            for (let i = 0; i < notas.length; i++) {
+                if (notas[i] !== '' && notas[i] !== undefined && !isNaN(notas[i])) {
+                    suma += Number(notas[i]);
+                    cantidad++;
+                }
+            }
+
+            if (cantidad > 0) {
+                const promedio = (suma / cantidad).toFixed(1);
+                animeActual.promedio = promedio;
+                tituloEl.innerHTML = `${animeActual.titulo} <span style="color: #D4AF37;">★ ${promedio}</span>`;
+            } else {
+                animeActual.promedio = null;
+                tituloEl.textContent = animeActual.titulo;
+            }
+            localStorage.setItem('misAnimes', JSON.stringify(animes));
+        }
+    </script>
+</body>
+</html>

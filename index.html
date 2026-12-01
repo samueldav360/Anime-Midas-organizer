@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Lista de Animes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="izq">
+        <h2>Agregar Anime</h2>
+        <input type="text" id="titulo" placeholder="Nombre del anime (ej. Assassination Classroom)">
+        <select id="estado">
+            <option value="Viendo">Viendo</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Completado">Completado</option>
+        </select>        
+
+        <label for="foto" class="caja-subida">
+            <span id="texto-subida">ponle una portada si quieres</span>
+            <img id="preview-formulario" alt="Vista previa">
+        </label>
+        <input type="file" id="foto" accept="image/*" hidden>
+
+        <button onclick="agregarAnime()">Guardar Anime</button>
+        <a href="favoritos.html"><button>favoritos</button></a>
+    </div>
+
+    <div class="derech">
+        <h2>Mi Lista</h2>
+        <div id="lista-animes"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

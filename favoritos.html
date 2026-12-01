@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Favoritos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="izq">
+        <h2>Mis Favoritos</h2>
+        <a href="index.html"><button>Volver a la lista</button></a>
+    </div>
+    <div class="derech">
+        <div id="lista-favoritos"></div>
+    </div>
+    <script>
+        window.onload = function() {
+        const todos = JSON.parse(localStorage.getItem('misAnimes')) || [];
+        const contenedor = document.getElementById('lista-favoritos');
+        let html = '';
+
+        todos.forEach((anime, indexOriginal) => {
+        if (anime.favorito === true) {
+            const estiloImg = anime.imagen ? 'display: block;' : 'display: none;';
+      
+            html += `
+                <div class="tarjeta-anime">
+                    <div class="info-arriba" onclick="abrirDetalle(${indexOriginal})" style="cursor: pointer;">
+                        <img class="img-tarjeta" src="${anime.imagen || ''}" alt="${anime.titulo}" style="${estiloImg}">
+                        <div class="titulotarjeta">
+                            <strong>${anime.titulo}</strong> <br>
+                            <small style="color: #D4AF37;">${anime.estado}</small>
+                        </div>
+                     </div>
+
+                    <div class="botones-tarjeta">
+                        <button class="btn-detalle" onclick="abrirDetalle(${indexOriginal})">Caps</button>
+                    </div>
+                </div>
+      `;
+    }
+  });
+
+  if (html === '') {
+    html = '<p style="color: #1e1e1e;">Aún no tienes animes en favoritos.</p>';
+  }
+
+  contenedor.innerHTML = html;
+};
+
+function abrirDetalle(index) {
+  localStorage.setItem('animeSeleccionado', index);
+  window.location.href = 'especifico.html';
+}
+    </script>
+</body>
+</html>
